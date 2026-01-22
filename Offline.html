@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline - Play a Game!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial Black', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .offline-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 600px;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .offline-header {
+            margin-bottom: 30px;
+        }
+
+        .offline-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounce 0.6s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .offline-header h1 {
+            color: #333;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .offline-header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .game-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .game-title {
+            color: #667eea;
+            font-size: 22px;
+            margin-bottom: 15px;
+        }
+
+        #gameContainer {
+            background: black;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto 20px;
+            border-radius: 5px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .bird {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            border-radius: 50%;
+            left: 50px;
+            top: 100px;
+            z-index: 10;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .bird::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #333;
+            border-radius: 50%;
+            right: 5px;
+            top: 10px;
+        }
+
+        .pipe {
+            position: absolute;
+            width: 60px;
+            background: #2ecc71;
+            border: 2px solid #27ae60;
+        }
+
+        .score {
+            color: #667eea;
+            font-size: 20px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .game-info {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .game-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .retry-btn {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .retry-btn:hover {
+            background: #c0392b;
+        }
+
+        .back-btn {
+            background: #95a5a6;
+            color: white;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .back-btn:hover {
+            background: #7f8c8d;
+        }
+
+        .instructions {
+            background: #f39c12;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .game-over-screen {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            border-radius: 5px;
+            color: white;
+            text-align: center;
+            flex-direction: column;
+        }
+
+        .game-over-text {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .final-score {
+            font-size: 32px;
+            font-weight: bold;
+            color: #FFD700;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="offline-container">
+        <div class="offline-header">
+            <div class="offline-icon">📡</div>
+            <h1>No Internet Connection!</h1>
+            <p>But don't worry, let's have some fun! 🎮</p>
+        </div>
+
+        <div class="game-section">
+            <div class="game-title">🎯 Flappy Bird Game</div>
+            <div class="score">Score: <span id="score">0</span></div>
+
+            <div id="gameContainer">
+                <div class="bird" id="bird"></div>
+                <div class="game-over-screen" id="gameOverScreen">
+                    <div class="game-over-text">GAME OVER!</div>
+                    <div class="final-score" id="finalScore">0</div>
+                </div>
+            </div>
+
+            <div class="game-info">
+                <p><strong>Status:</strong> <span id="gameStatus">Ready to Start</span></p>
+            </div>
+
+            <div class="game-controls">
+                <button class="start-btn" id="startBtn" onclick="startGame()">START GAME</button>
+                <button class="retry-btn" id="retryBtn" onclick="restartGame()" style="display:none;">RETRY</button>
+            </div>
+
+            <div class="instructions">
+                💡 <strong>How to Play:</strong> Click on the game or press SPACE to make the bird jump. Avoid the pipes! Each pipe you pass gives you 1 point.
+            </div>
+        </div>
+
+        <a href="/login" class="back-btn">← Back to Login</a>
+    </div>
+
+    <script>
+        const gameContainer = document.getElementById('gameContainer');
+        const bird = document.getElementById('bird');
+        const scoreDisplay = document.getElementById('score');
+        const statusDisplay = document.getElementById('gameStatus');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const finalScoreDisplay = document.getElementById('finalScore');
+        const startBtn = document.getElementById('startBtn');
+        const retryBtn = document.getElementById('retryBtn');
+
+        let birdY = 100;
+        let birdVelocity = 0;
+        let score = 0;
+        let gameActive = false;
+        let gravity = 0.4;
+        let jumpPower = -8;
+        let pipeGap = 80;
+        let pipes = [];
+
+        function updateBird() {
+            birdVelocity += gravity;
+            birdY += birdVelocity;
+
+            bird.style.top = birdY + 'px';
+
+            // Check boundaries
+            if (birdY + 40 >= 300 || birdY <= 0) {
+                endGame();
+            }
+        }
+
+        function createPipe() {
+            const pipeHeight = Math.random() * (200 - pipeGap);
+            const gapPosition = Math.random() * (300 - pipeGap - 50);
+
+            const topPipe = document.createElement('div');
+            topPipe.className = 'pipe';
+            topPipe.style.height = gapPosition + 'px';
+            topPipe.style.left = '300px';
+            topPipe.style.top = '0px';
+            gameContainer.appendChild(topPipe);
+
+            const bottomPipe = document.createElement('div');
+            bottomPipe.className = 'pipe';
+            bottomPipe.style.height = (300 - gapPosition - pipeGap) + 'px';
+            bottomPipe.style.left = '300px';
+            bottomPipe.style.top = (gapPosition + pipeGap) + 'px';
+            gameContainer.appendChild(bottomPipe);
+
+            pipes.push({
+                x: 300,
+                topHeight: gapPosition,
+                gapStart: gapPosition,
+                gapEnd: gapPosition + pipeGap,
+                elements: [topPipe, bottomPipe],
+                scored: false
+            });
+        }
+
+        function updatePipes() {
+            pipes.forEach((pipe, index) => {
+                pipe.x -= 5;
+                pipe.elements[0].style.left = pipe.x + 'px';
+                pipe.elements[1].style.left = pipe.x + 'px';
+
+                // Check collision
+                if (pipe.x < 90 && pipe.x + 60 > 50) {
+                    if (birdY < pipe.gapStart || birdY + 40 > pipe.gapEnd) {
+                        endGame();
+                    }
+                }
+
+                // Check if pipe passed
+                if (!pipe.scored && pipe.x + 60 < 50) {
+                    score++;
+                    scoreDisplay.textContent = score;
+                    pipe.scored = true;
+                }
+
+                // Remove pipe if off screen
+                if (pipe.x + 60 < 0) {
+                    pipe.elements[0].remove();
+                    pipe.elements[1].remove();
+                    pipes.splice(index, 1);
+                }
+            });
+        }
+
+        function jump() {
+            if (gameActive) {
+                birdVelocity = jumpPower;
+            }
+        }
+
+        function startGame() {
+            gameActive = true;
+            score = 0;
+            scoreDisplay.textContent = score;
+            statusDisplay.textContent = 'Game Running...';
+            startBtn.style.display = 'none';
+            retryBtn.style.display = 'none';
+            pipes = [];
+            document.querySelectorAll('.pipe').forEach(p => p.remove());
+            gameOverScreen.style.display = 'none';
+
+            let pipeCounter = 0;
+
+            const gameLoop = setInterval(() => {
+                if (!gameActive) {
+                    clearInterval(gameLoop);
+                    return;
+                }
+
+                updateBird();
+                updatePipes();
+
+                pipeCounter++;
+                if (pipeCounter % 80 === 0) {
+                    createPipe();
+                }
+            }, 30);
+        }
+
+        function endGame() {
+            gameActive = false;
+            statusDisplay.textContent = 'Game Over! Final Score: ' + score;
+            retryBtn.style.display = 'inline-block';
+            finalScoreDisplay.textContent = score;
+            gameOverScreen.style.display = 'flex';
+        }
+
+        function restartGame() {
+            birdY = 100;
+            birdVelocity = 0;
+            bird.style.top = birdY + 'px';
+            startGame();
+        }
+
+        // Event listeners
+        gameContainer.addEventListener('click', jump);
+        document.addEventListener('keypress', (e) => {
+            if (e.code === 'Space') {
+                jump();
+            }
+        });
+    </script>
+</body>
+</html>
